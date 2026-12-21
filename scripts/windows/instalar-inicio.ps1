@@ -7,8 +7,10 @@ $raiz = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 if (-not (Test-Path (Join-Path $raiz 'dist\index.js'))) { throw 'Falta compilar el bot. Ejecuta primero: npm run build' }
 if (-not (Test-Path (Join-Path $raiz '.env'))) { throw 'Falta el archivo .env (copia .env.example y complétalo).' }
 
-$accion = New-ScheduledTaskAction -Execute 'powershell.exe' -WorkingDirectory $raiz `
-  -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`""
+# conhost --headless no crea ventana. Con "-WindowStyle Hidden", si la consola predeterminada es Windows Terminal
+# queda una ventana visible, y al cerrarla se apaga el bot.
+$accion = New-ScheduledTaskAction -Execute 'conhost.exe' -WorkingDirectory $raiz `
+  -Argument "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$script`""
 $disparador = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 $ajustes = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
   -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
